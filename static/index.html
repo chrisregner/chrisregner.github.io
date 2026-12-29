@@ -58,9 +58,17 @@
     .availability .email { margin: 0; }
     .email a { padding: 0; }
     .availability .email { color: var(--accent); font-weight: 600; }
+    /* cellular automaton backdrop */
+    #ca { position: fixed; top: 0; left: 0; z-index: -1; pointer-events: none; }
+    main { position: relative; isolation: isolate; }
+    main::before { content: ""; position: absolute; inset: -3rem -1.5rem; z-index: -1; background: radial-gradient(closest-side, rgb(255 255 255 / 0.92) 60%, rgb(255 255 255 / 0)); pointer-events: none; }
+    @media (min-width: 46rem) { main::before { inset: -3rem -5rem; } }
+    .btn:not(.dark):not(:hover):not(:active) { background: var(--paper); }
+    @media print { #ca { display: none; } }
   </style>
 </head>
 <body>
+  <canvas id="ca" aria-hidden="true"></canvas>
   <main>
     <header>
       <h1>Christopher Regner</h1>
@@ -86,6 +94,92 @@
       var address = data.user + String.fromCharCode(64) + data.domain + '.' + data.tld;
       link.href = 'mailto:' + address;
       link.textContent = address;
+    })();
+  </script>
+  <script>
+    // Conway's Game of Life on a wrapping grid. Each generation cross-fades into the next.
+    (function () {
+      var canvas = document.getElementById('ca');
+      var ctx = canvas.getContext('2d');
+      var CELL = 16, STEP_MS = 220, FRAME_MS = 33, FADE = 0.6, MAX_ALPHA = 0.05;
+      var cols = 0, rows = 0, alive, next, glow, prev, ticks = 0, stepStart = 0, lastFrame = 0;
+
+      // Drop a random square of cells so the board never settles for good.
+      function soup() {
+        var cx = Math.floor(Math.random() * cols), cy = Math.floor(Math.random() * rows);
+        for (var y = 0; y < 8; y++) {
+          for (var x = 0; x < 8; x++) {
+            if (Math.random() < 0.4) alive[((cy + y) % rows) * cols + ((cx + x) % cols)] = 1;
+          }
+        }
+      }
+
+      function step() {
+        prev.set(glow);
+        for (var y = 0; y < rows; y++) {
+          var up = ((y + rows - 1) % rows) * cols, mid = y * cols, down = ((y + 1) % rows) * cols;
+          for (var x = 0; x < cols; x++) {
+            var l = (x + cols - 1) % cols, r = (x + 1) % cols;
+            var n = alive[up + l] + alive[up + x] + alive[up + r] + alive[mid + l] + alive[mid + r] + alive[down + l] + alive[down + x] + alive[down + r];
+            next[mid + x] = n === 3 || (n === 2 && alive[mid + x]) ? 1 : 0;
+          }
+        }
+        var swapped = alive;
+        alive = next;
+        next = swapped;
+        if (++ticks % 12 === 0) soup();
+        for (var i = 0; i < glow.length; i++) glow[i] = Math.max(alive[i], glow[i] * FADE);
+      }
+
+      // t runs from 0 (previous generation) to 1 (current generation).
+      function draw(t) {
+        ctx.clearRect(0, 0, cols * CELL, rows * CELL);
+        ctx.fillStyle = '#5e2ca5';
+        for (var i = 0; i < glow.length; i++) {
+          var level = prev[i] + (glow[i] - prev[i]) * t;
+          if (level < 0.08) continue;
+          ctx.globalAlpha = level * MAX_ALPHA;
+          ctx.fillRect((i % cols) * CELL, Math.floor(i / cols) * CELL, CELL - 2, CELL - 2);
+        }
+      }
+
+      function resize() {
+        var w = window.innerWidth, h = window.innerHeight, dpr = window.devicePixelRatio || 1;
+        var c = Math.ceil(w / CELL), r = Math.ceil(h / CELL);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // Mobile browser bars resize the window often, so keep the board unless the grid changes.
+        if (c !== cols || r !== rows) {
+          cols = c;
+          rows = r;
+          alive = new Uint8Array(c * r);
+          next = new Uint8Array(c * r);
+          glow = new Float32Array(c * r);
+          prev = new Float32Array(c * r);
+          for (var i = Math.ceil(c * r / 200); i > 0; i--) soup();
+          for (var j = 0; j < 12; j++) step();
+        }
+        draw(1);
+      }
+
+      // The browser stops calling this while the tab is hidden.
+      function frame(now) {
+        requestAnimationFrame(frame);
+        if (now - lastFrame < FRAME_MS) return;
+        lastFrame = now;
+        if (now - stepStart >= STEP_MS) {
+          stepStart = now;
+          step();
+        }
+        draw((now - stepStart) / STEP_MS);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(frame);
     })();
   </script>
 </body>
