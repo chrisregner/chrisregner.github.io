@@ -9,6 +9,6 @@
     "deploy": "gh-pages -d static -b master"
   },
   "devDependencies": {
-    "gh-pages": "^2.2.0"
+    "gh-pages": "^6.3.0"
   }
 }
