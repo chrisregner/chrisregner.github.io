@@ -61,7 +61,7 @@
     /* cellular automaton backdrop */
     #ca { position: fixed; top: 0; left: 0; z-index: -1; pointer-events: none; }
     main { position: relative; isolation: isolate; }
-    main::before { content: ""; position: absolute; inset: -3rem -1.5rem; z-index: -1; background: radial-gradient(closest-side, rgb(255 255 255 / 0.92) 60%, rgb(255 255 255 / 0)); pointer-events: none; }
+    main::before { content: ""; position: absolute; inset: -3rem -1.5rem; z-index: -1; background: radial-gradient(closest-side, rgb(255 255 255 / 0.35) 60%, rgb(255 255 255 / 0)); pointer-events: none; }
     @media (min-width: 46rem) { main::before { inset: -3rem -5rem; } }
     .btn:not(.dark):not(:hover):not(:active) { background: var(--paper); }
     @media print { #ca { display: none; } }
