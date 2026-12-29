@@ -22,7 +22,7 @@
       color-scheme: light;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    html { font-size: 112.5%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     body { background: var(--paper); color: var(--body); font: var(--t-base)/1.7 "Open Sans Embedded", "Open Sans", system-ui, sans-serif; display: grid; align-content: center; min-height: 100vh; min-height: 100svh; padding: var(--s7) var(--s5); -webkit-font-smoothing: antialiased; }
     main { width: 100%; margin: 0 auto; }
     h1 { color: var(--ink); font-size: var(--t-xl); font-weight: 400; line-height: 1.25; text-transform: uppercase; letter-spacing: 0.08em; text-wrap: balance; }
@@ -62,7 +62,7 @@
     #ca { position: fixed; top: 0; left: 0; z-index: -1; pointer-events: none; }
     main { position: relative; isolation: isolate; }
     main::before { content: ""; position: absolute; inset: -3rem -1.5rem; z-index: -1; background: radial-gradient(closest-side, rgb(255 255 255 / 0.35) 60%, rgb(255 255 255 / 0)); pointer-events: none; }
-    @media (min-width: 46rem) { main::before { inset: -3rem -5rem; } }
+    @media (min-width: 52rem) { main::before { inset: -3rem -5rem; } }
     .btn:not(.dark):not(:hover):not(:active) { background: var(--paper); }
     @media print { #ca { display: none; } }
   </style>
